@@ -55,6 +55,8 @@ To stop reporting, disable or delete **Better Stack** in Devices & services. Del
 
 ## Development and releases
 
+Use a fresh Python 3.14.2+ environment to avoid loading the old and new Home Assistant pytest plugins together.
+
 ```sh
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
@@ -63,7 +65,7 @@ python3.14 -m venv .venv
 .venv/bin/pytest --cov=custom_components.betterstack --cov-report=term-missing
 ```
 
-GitHub Actions runs tests, Ruff, hassfest, and the HACS validator used by Marketplace. Tests use Home Assistant 2026.10.4, cover SDK 2.48.0 and the latest compatible 2.x release, and block external network access.
+GitHub Actions runs tests, Ruff, hassfest, and the HACS validator used by Marketplace. Tests use the Home Assistant release pinned by `pytest-homeassistant` in `requirements-dev.txt`, cover SDK 2.48.0 and the latest compatible 2.x release, and block external network access.
 
 The integration version is **1.0.0**, matching `manifest.json`. Custom-repository installs can track the default branch without a GitHub Release. If you later publish releases, use a GitHub Release tagged exactly **`1.0.0`** for this version; repository archives supply the integration files, so no ZIP asset or build step is needed. For future releases, update the manifest version and publish the same tag. Keep `hacs.json`'s minimum Home Assistant version accurate. See [Marketplace releases](https://contributors.home-assistant.io/marketplace/guides/releases/) and the [audit and publishing checklist](docs/marketplace-audit.md).
 

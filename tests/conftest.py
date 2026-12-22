@@ -5,19 +5,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import sentry_sdk
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.core import HomeAssistant
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
 DSN = "https://test_application_key@test.ingest.example/123"
 INSTALLATION_ID = "0123456789abcdef0123456789abcdef"
-
-
-@pytest.fixture(autouse=True)
-def custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable loading this repository's custom integration."""
 
 
 @pytest.fixture(autouse=True)
