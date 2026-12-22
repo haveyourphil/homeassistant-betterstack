@@ -2,7 +2,9 @@
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-addopts = "--strict-markers"
+pythonpath = ["."]
+# Allow Home Assistant to install its httpx alias before respx loads.
+addopts = "-p no:respx --strict-markers"
 
 [tool.ruff]
 target-version = "py314"

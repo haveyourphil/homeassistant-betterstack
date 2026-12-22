@@ -1,4 +1,6 @@
 mypy==2.4.0
-pytest-homeassistant-custom-component==0.13.375
+pytest-cov==7.1.0
+# Use the adapter versions expected by the shared Bluetooth fixture.
+pytest-homeassistant[bluetooth]==2026.12.3
 ruff==0.17.3
 sentry-sdk==2.48.0
