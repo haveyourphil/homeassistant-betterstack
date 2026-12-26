@@ -3,4 +3,4 @@ pytest-cov==7.1.0
 # Use the adapter versions expected by the shared Bluetooth fixture.
 pytest-homeassistant[bluetooth]==2026.12.3
 ruff==0.17.8
-sentry-sdk==2.48.0
+sentry-sdk==3.1.0

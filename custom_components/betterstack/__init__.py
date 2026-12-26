@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 
 import sentry_sdk
+from sentry_sdk.consts import VERSION as SDK_VERSION
 from sentry_sdk.integrations.aiohttp import AioHttpIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.utils import BadDsn, Dsn
@@ -160,25 +161,49 @@ async def async_setup_entry(hass: HomeAssistant, entry: BetterStackConfigEntry) 
 
     def create_sdk_client() -> sentry_sdk.Client:
         """SDK integrations import and patch modules on the import executor."""
+        # HA's built-in integration still pins 2.48.0. The two SDK majors
+        # accept different keywords and disagree on the meaning of level.
+        privacy: dict[str, Any]
+        logging_options: dict[str, Any]
+        if SDK_VERSION.startswith("2."):
+            privacy = {
+                "send_default_pii": False,
+                "include_local_variables": False,
+                "enable_logs": False,
+            }
+            logging_options = {"sentry_logs_level": None}
+        else:
+            privacy = {
+                "data_collection": {
+                    "user_info": False,
+                    "stack_frame_variables": False,
+                    "cookies": {"mode": "off"},
+                    "http_headers": {"request": {"mode": "off"}},
+                    "http_bodies": [],
+                    "url_query_params": {"mode": "off"},
+                },
+            }
+            logging_options = {"breadcrumb_level": None}
+
         return sentry_sdk.Client(
             dsn=entry.data[CONF_DSN],
             environment=DEFAULT_ENVIRONMENT,
             integrations=[
                 LoggingIntegration(
-                    level=None, event_level=logging.ERROR, sentry_logs_level=None
+                    level=None, event_level=logging.ERROR, **logging_options
                 ),
                 AioHttpIntegration(),
             ],
             auto_enabling_integrations=False,
             trace_propagation_targets=[],
             release=current_version,
-            send_default_pii=False,
-            include_local_variables=False,
             server_name="",
             max_breadcrumbs=0,
             auto_session_tracking=False,
-            enable_logs=False,
+            # Direct SDK logs bypass the error event filter.
+            before_send_log=lambda _log, _hint: None,
             before_send=before_send,
+            **privacy,
         )
 
     def init_sdk() -> tuple[sentry_sdk.Client | None, str | None]:
