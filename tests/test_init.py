@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import sentry_sdk
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
+from sentry_sdk.consts import VERSION as SDK_VERSION
 
 from custom_components.betterstack import async_setup_entry
 from homeassistant.config_entries import ConfigEntryState
@@ -30,14 +31,19 @@ async def test_setup_reload_unload(hass, config_entry, sdk_client, metadata) -> 
     assert "timezone" not in runtime.context.system_info
     assert len(runtime.cancel_callbacks) == 3
     kwargs = factory.call_args.kwargs
-    assert kwargs["data_collection"] == {
-        "user_info": False,
-        "stack_frame_variables": False,
-        "cookies": {"mode": "off"},
-        "http_headers": {"request": {"mode": "off"}},
-        "http_bodies": [],
-        "url_query_params": {"mode": "off"},
-    }
+    if SDK_VERSION.startswith("2."):
+        assert kwargs["send_default_pii"] is False
+        assert kwargs["include_local_variables"] is False
+        assert kwargs["enable_logs"] is False
+    else:
+        assert kwargs["data_collection"] == {
+            "user_info": False,
+            "stack_frame_variables": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+        }
     assert kwargs["auto_enabling_integrations"] is False
     assert kwargs["trace_propagation_targets"] == []
     assert kwargs["max_breadcrumbs"] == 0
