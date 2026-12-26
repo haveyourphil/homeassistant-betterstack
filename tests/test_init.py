@@ -30,12 +30,18 @@ async def test_setup_reload_unload(hass, config_entry, sdk_client, metadata) -> 
     assert "timezone" not in runtime.context.system_info
     assert len(runtime.cancel_callbacks) == 3
     kwargs = factory.call_args.kwargs
-    assert kwargs["send_default_pii"] is False
-    assert kwargs["include_local_variables"] is False
+    assert kwargs["data_collection"] == {
+        "user_info": False,
+        "stack_frame_variables": False,
+        "cookies": {"mode": "off"},
+        "http_headers": {"request": {"mode": "off"}},
+        "http_bodies": [],
+        "url_query_params": {"mode": "off"},
+    }
     assert kwargs["auto_enabling_integrations"] is False
     assert kwargs["trace_propagation_targets"] == []
     assert kwargs["max_breadcrumbs"] == 0
-    assert kwargs["enable_logs"] is False
+    assert kwargs["before_send_log"]({"body": DSN}, {}) is None
     assert {integration.identifier for integration in kwargs["integrations"]} == {
         "logging",
         "aiohttp",
@@ -175,9 +181,11 @@ async def test_real_sdk_reload(hass, config_entry) -> None:
         def __init__(self):
             super().__init__({"dsn": DSN})
             self.events = []
+            self.item_types = []
             self.killed = False
 
         def capture_envelope(self, envelope):
+            self.item_types.extend(item.type for item in envelope.items)
             self.events.extend(
                 item.get_event() for item in envelope.items if item.type == "event"
             )
@@ -203,6 +211,8 @@ async def test_real_sdk_reload(hass, config_entry) -> None:
                 patched_handler = logging.Logger.callHandlers
             assert logging.Logger.callHandlers is patched_handler
             # SDK callbacks can run on worker threads while HA keeps running.
+            logger.warning("Below event threshold")
+            sentry_sdk.logger.error("Direct SDK log")
             await hass.async_add_executor_job(logger.error, "Failure: %s", DSN)
             (event,) = transports[-1].events
             assert "test_application_key" not in str(event)
@@ -215,6 +225,7 @@ async def test_real_sdk_reload(hass, config_entry) -> None:
             assert await hass.config_entries.async_unload(config_entry.entry_id)
             assert client.transport is None
             assert transports[-1].killed
+            assert "log" not in transports[-1].item_types
             logger.error("After unload")
         assert [len(transport.events) for transport in transports] == [1, 1, 1]
 

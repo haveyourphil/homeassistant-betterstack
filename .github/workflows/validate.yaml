@@ -25,7 +25,7 @@ jobs:
       matrix:
         sdk:
           - baseline
-          - latest-2
+          - latest-3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -36,8 +36,8 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
       - name: Test the newest compatible Sentry SDK
-        if: matrix.sdk == 'latest-2'
-        run: python -m pip install --upgrade 'sentry-sdk>=2.48.0,<3.0.0'
+        if: matrix.sdk == 'latest-3'
+        run: python -m pip install --upgrade 'sentry-sdk>=3.1.0,<4.0.0'
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy --follow-imports=silent --ignore-missing-imports custom_components/betterstack

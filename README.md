@@ -37,7 +37,7 @@ All three default to off. **Changes apply immediately to subsequent events**; no
 
 Events can include error messages, stack traces, Python package versions, the Home Assistant version/release channel, installation type, system/software versions, and installed integration names. Home Assistant's existing installation UUID is sent as the user ID and a tag, so events from the same installation can be grouped; this is a persistent pseudonymous identifier.
 
-`send_default_pii` is disabled. It excludes the OS username and timezone from its system metadata, removes the SDK hostname, inherited user details, HTTP request details and command-line arguments, and disables stack-frame locals and breadcrumbs. It redacts its configured DSN and its keys from event fields and removes credentials from HTTP(S) URLs. Error messages and exception text supplied by other code may still contain personal information or unrelated secrets; these controls cannot guarantee anonymization of arbitrary logs.
+The Sentry SDK's automatic user identification and structured log export are disabled. It excludes the OS username and timezone from its system metadata, removes the SDK hostname, inherited user details, HTTP request details and command-line arguments, and disables stack-frame locals and breadcrumbs. It redacts its configured DSN and its keys from event fields and removes credentials from HTTP(S) URLs. Error messages and exception text supplied by other code may still contain personal information or unrelated secrets; these controls cannot guarantee anonymization of arbitrary logs.
 
 The DSN and options remain in Home Assistant's config-entry storage, outside the integration folder. Treat the DSN and your backups as credentials. Nothing needs a `persistent_directory`.
 
@@ -65,7 +65,7 @@ python3.14 -m venv .venv
 .venv/bin/pytest --cov=custom_components.betterstack --cov-report=term-missing
 ```
 
-GitHub Actions runs tests, Ruff, hassfest, and the HACS validator used by Marketplace. Tests use the Home Assistant release pinned by `pytest-homeassistant` in `requirements-dev.txt`, cover SDK 2.48.0 and the latest compatible 2.x release, and block external network access.
+GitHub Actions runs tests, Ruff, hassfest, and the HACS validator used by Marketplace. Tests use the Home Assistant release pinned by `pytest-homeassistant` in `requirements-dev.txt`, cover the pinned SDK and the latest compatible 3.x release, and block external network access.
 
 The integration version is **1.0.0**, matching `manifest.json`. Custom-repository installs can track the default branch without a GitHub Release. If you later publish releases, use a GitHub Release tagged exactly **`1.0.0`** for this version; repository archives supply the integration files, so no ZIP asset or build step is needed. For future releases, update the manifest version and publish the same tag. Keep `hacs.json`'s minimum Home Assistant version accurate. See [Marketplace releases](https://contributors.home-assistant.io/marketplace/guides/releases/) and the [audit and publishing checklist](docs/marketplace-audit.md).
 

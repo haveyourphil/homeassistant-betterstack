@@ -165,19 +165,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: BetterStackConfigEntry) 
             environment=DEFAULT_ENVIRONMENT,
             integrations=[
                 LoggingIntegration(
-                    level=None, event_level=logging.ERROR, sentry_logs_level=None
+                    level=None, event_level=logging.ERROR, breadcrumb_level=None
                 ),
                 AioHttpIntegration(),
             ],
             auto_enabling_integrations=False,
             trace_propagation_targets=[],
             release=current_version,
-            send_default_pii=False,
-            include_local_variables=False,
+            data_collection={
+                "user_info": False,
+                "stack_frame_variables": False,
+                "cookies": {"mode": "off"},
+                "http_headers": {"request": {"mode": "off"}},
+                "http_bodies": [],
+                "url_query_params": {"mode": "off"},
+            },
             server_name="",
             max_breadcrumbs=0,
             auto_session_tracking=False,
-            enable_logs=False,
+            # Direct SDK logs bypass the error event filter.
+            before_send_log=lambda _log, _hint: None,
             before_send=before_send,
         )
 
